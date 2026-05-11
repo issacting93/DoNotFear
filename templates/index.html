@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FEAR · NOT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050505;
+            color: #efe7d2;
+            font-family: Cinzel, serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .title {
+            font-size: clamp(36px, 8vw, 56px);
+            font-weight: normal;
+            letter-spacing: clamp(8px, 2vw, 14px);
+            color: #efe7d2;
+            text-shadow: 0 0 40px rgba(240, 217, 140, 0.4);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            letter-spacing: 4px;
+            color: #c9a24a;
+            opacity: 0.7;
+        }
+
+        .video-wrapper {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
+            overflow: hidden;
+            box-shadow: inset 0 0 60px rgba(201, 162, 74, 0.2);
+        }
+
+        .video-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: var(--brightness, 1) var(--contrast, 1) var(--saturation, 1) var(--hue-rotate, 0deg) var(--grayscale, 0%);
+            transition: filter 0.1s ease;
+        }
+
+        .reticle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .reticle svg {
+            width: 300px;
+            height: 300px;
+            filter: drop-shadow(0 0 20px rgba(201, 162, 74, 0.3));
+        }
+
+        .data-panel {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            background: rgba(5, 5, 5, 0.95);
+            border: 1px solid #c9a24a;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, monospace;
+            font-size: 12px;
+            z-index: 4;
+            box-shadow: 0 0 30px rgba(201, 162, 74, 0.2);
+            min-width: 200px;
+        }
+
+        .data-header {
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            font-size: 10px;
+            color: #c9a24a;
+            border-bottom: 1px solid #c9a24a;
+            padding-bottom: 10px;
+        }
+
+        .data-row {
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            color: #efe7d2;
+        }
+
+        .data-label {
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .data-value {
+            font-weight: bold;
+            color: #c9a24a;
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            font-size: clamp(18px, 4vw, 28px);
+            letter-spacing: clamp(6px, 1.5vw, 12px);
+            color: #efe7d2;
+            text-shadow: 0 0 40px rgba(240, 217, 140, 0.4);
+            border: 1px solid #c9a24a;
+            padding: 15px 40px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .filter-controls {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(5, 5, 5, 0.95);
+            border: 1px solid #c9a24a;
+            padding: 15px;
+            font-family: -apple-system, BlinkMacSystemFont, monospace;
+            font-size: 11px;
+            z-index: 5;
+            box-shadow: 0 0 30px rgba(201, 162, 74, 0.2);
+            min-width: 240px;
+            max-height: 80vh;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .filter-controls.hidden {
+            opacity: 0;
+            pointer-events: none;
+            right: -270px;
+        }
+
+        .filter-toggle {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            z-index: 6;
+            background: rgba(5, 5, 5, 0.95);
+            border: 1px solid #c9a24a;
+            color: #c9a24a;
+            padding: 10px 15px;
+            font-family: -apple-system, BlinkMacSystemFont, monospace;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 20px rgba(201, 162, 74, 0.2);
+            pointer-events: auto;
+        }
+
+        .filter-toggle:hover {
+            background: rgba(201, 162, 74, 0.1);
+            box-shadow: 0 0 20px rgba(201, 162, 74, 0.4);
+        }
+
+        .filter-controls.hidden ~ .filter-toggle {
+            right: 30px;
+        }
+
+        .filter-controls:not(.hidden) ~ .filter-toggle {
+            right: 290px;
+        }
+
+        .filter-header {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            font-size: 10px;
+            color: #c9a24a;
+            border-bottom: 1px solid #c9a24a;
+            padding-bottom: 8px;
+        }
+
+        .filter-group {
+            margin: 10px 0;
+        }
+
+        .filter-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            color: #efe7d2;
+        }
+
+        .filter-value {
+            color: #c9a24a;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: #333;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #c9a24a;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(201, 162, 74, 0.5);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #c9a24a;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px rgba(201, 162, 74, 0.5);
+        }
+
+        .filter-buttons {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #c9a24a;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            flex: 1;
+            min-width: 60px;
+            padding: 6px 10px;
+            background: rgba(201, 162, 74, 0.1);
+            border: 1px solid #c9a24a;
+            color: #c9a24a;
+            font-family: -apple-system, BlinkMacSystemFont, monospace;
+            font-size: 10px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            background: rgba(201, 162, 74, 0.2);
+            box-shadow: 0 0 10px rgba(201, 162, 74, 0.3);
+        }
+
+        .filter-btn.active {
+            background: #c9a24a;
+            color: #050505;
+        }
+
+        .corner-mark {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 1px solid #c9a24a;
+            opacity: 0.5;
+        }
+
+        .corner-tl {
+            top: 30px;
+            left: 30px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner-tr {
+            top: 30px;
+            right: 30px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner-bl {
+            bottom: 30px;
+            left: 30px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner-br {
+            bottom: 30px;
+            right: 30px;
+            border-left: none;
+            border-top: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 15px;
+                gap: 15px;
+            }
+
+            .data-panel {
+                font-size: 10px;
+                padding: 15px;
+                left: 15px;
+                bottom: 15px;
+                min-width: 160px;
+            }
+
+            .reticle svg {
+                width: 200px;
+                height: 200px;
+            }
+
+            .corner-mark {
+                width: 20px;
+                height: 20px;
+            }
+
+            .corner-tl,
+            .corner-tr,
+            .corner-bl,
+            .corner-br {
+                top: 15px;
+                left: 15px;
+                right: 15px;
+                bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">FEAR · NOT</div>
+            <div class="subtitle">GAZE DETECTION</div>
+        </div>
+
+        <div class="video-wrapper">
+            <div class="video-container">
+                <img id="video-stream" src="/video_feed" alt="Live video stream">
+
+                <div class="reticle">
+                    <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                        <g fill="none" stroke="#c9a24a" stroke-width="1.5">
+                            <circle cx="200" cy="200" r="120" stroke-opacity="0.3"></circle>
+                            <circle cx="200" cy="200" r="80" stroke-opacity="0.5" stroke-dasharray="4 6"></circle>
+                            <circle cx="200" cy="200" r="40" stroke-opacity="0.7"></circle>
+                            <circle cx="200" cy="200" r="8" stroke-opacity="0.9"></circle>
+                            <line x1="200" y1="50" x2="200" y2="90" stroke-opacity="0.5"></line>
+                            <line x1="200" y1="310" x2="200" y2="350" stroke-opacity="0.5"></line>
+                            <line x1="50" y1="200" x2="90" y2="200" stroke-opacity="0.5"></line>
+                            <line x1="310" y1="200" x2="350" y2="200" stroke-opacity="0.5"></line>
+                        </g>
+                    </svg>
+                </div>
+
+                <div class="filter-controls hidden">
+                    <div class="filter-header">VIDEO FILTERS</div>
+
+                    <div class="filter-group">
+                        <div class="filter-label">
+                            <span>Brightness</span>
+                            <span class="filter-value" id="brightness-val">100%</span>
+                        </div>
+                        <input type="range" id="brightness" min="50" max="150" value="100">
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-label">
+                            <span>Contrast</span>
+                            <span class="filter-value" id="contrast-val">100%</span>
+                        </div>
+                        <input type="range" id="contrast" min="50" max="150" value="100">
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-label">
+                            <span>Saturation</span>
+                            <span class="filter-value" id="saturation-val">100%</span>
+                        </div>
+                        <input type="range" id="saturation" min="0" max="200" value="100">
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-label">
+                            <span>Hue Rotate</span>
+                            <span class="filter-value" id="hue-val">0°</span>
+                        </div>
+                        <input type="range" id="hue" min="0" max="360" value="0">
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-label">
+                            <span>Grayscale</span>
+                            <span class="filter-value" id="grayscale-val">0%</span>
+                        </div>
+                        <input type="range" id="grayscale" min="0" max="100" value="0">
+                    </div>
+
+                    <div class="filter-buttons">
+                        <button class="filter-btn" onclick="applyPreset('normal')">Normal</button>
+                        <button class="filter-btn" onclick="applyPreset('enhanced')">Enhanced</button>
+                        <button class="filter-btn" onclick="applyPreset('thermal')">Thermal</button>
+                        <button class="filter-btn" onclick="applyPreset('noir')">Noir</button>
+                    </div>
+                </div>
+
+                <div class="data-panel">
+                    <div class="data-header">SYSTEM STATUS</div>
+                    <div class="data-row">
+                        <span class="data-label">Yaw</span>
+                        <span class="data-value" id="yaw">--</span>°
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Pitch</span>
+                        <span class="data-value" id="pitch">--</span>°
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Gaze</span>
+                        <span class="data-value" id="looking">--</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">State</span>
+                        <span class="data-value" id="state">--</span>
+                    </div>
+                </div>
+
+                <button class="filter-toggle" onclick="toggleFilters()">⚙ Settings</button>
+
+                <div class="corner-mark corner-tl"></div>
+                <div class="corner-mark corner-tr"></div>
+                <div class="corner-mark corner-bl"></div>
+                <div class="corner-mark corner-br"></div>
+            </div>
+        </div>
+
+        <div class="footer">COVER THY FACE</div>
+    </div>
+
+    <script>
+        const videoImg = document.getElementById('video-stream');
+        const root = document.documentElement;
+
+        // Filter presets
+        const filterPresets = {
+            normal: { brightness: 100, contrast: 100, saturation: 100, hue: 0, grayscale: 0 },
+            enhanced: { brightness: 110, contrast: 130, saturation: 120, hue: 0, grayscale: 0 },
+            thermal: { brightness: 100, contrast: 140, saturation: 0, hue: 20, grayscale: 0 },
+            noir: { brightness: 90, contrast: 140, saturation: 0, hue: 0, grayscale: 100 }
+        };
+
+        function updateFilter() {
+            const brightness = document.getElementById('brightness').value;
+            const contrast = document.getElementById('contrast').value;
+            const saturation = document.getElementById('saturation').value;
+            const hue = document.getElementById('hue').value;
+            const grayscale = document.getElementById('grayscale').value;
+
+            root.style.setProperty('--brightness', `brightness(${brightness}%)`);
+            root.style.setProperty('--contrast', `contrast(${contrast}%)`);
+            root.style.setProperty('--saturation', `saturate(${saturation}%)`);
+            root.style.setProperty('--hue-rotate', `hue-rotate(${hue}deg)`);
+            root.style.setProperty('--grayscale', `grayscale(${grayscale}%)`);
+
+            document.getElementById('brightness-val').textContent = brightness + '%';
+            document.getElementById('contrast-val').textContent = contrast + '%';
+            document.getElementById('saturation-val').textContent = saturation + '%';
+            document.getElementById('hue-val').textContent = hue + '°';
+            document.getElementById('grayscale-val').textContent = grayscale + '%';
+        }
+
+        function applyPreset(preset) {
+            const values = filterPresets[preset];
+            document.getElementById('brightness').value = values.brightness;
+            document.getElementById('contrast').value = values.contrast;
+            document.getElementById('saturation').value = values.saturation;
+            document.getElementById('hue').value = values.hue;
+            document.getElementById('grayscale').value = values.grayscale;
+
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            updateFilter();
+        }
+
+        function toggleFilters() {
+            const filterControls = document.querySelector('.filter-controls');
+            filterControls.classList.toggle('hidden');
+        }
+
+        // Keyboard shortcut to toggle filters (press 'S')
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 's' || e.key === 'S') {
+                toggleFilters();
+            }
+        });
+
+        // Add event listeners to all filters
+        document.getElementById('brightness').addEventListener('input', updateFilter);
+        document.getElementById('contrast').addEventListener('input', updateFilter);
+        document.getElementById('saturation').addEventListener('input', updateFilter);
+        document.getElementById('hue').addEventListener('input', updateFilter);
+        document.getElementById('grayscale').addEventListener('input', updateFilter);
+
+        // Gaze data polling
+        setInterval(async () => {
+            try {
+                const response = await fetch('/gaze_data');
+                const data = await response.json();
+
+                document.getElementById('yaw').textContent =
+                    data.yaw !== null ? data.yaw.toFixed(1) : '--';
+                document.getElementById('pitch').textContent =
+                    data.pitch !== null ? data.pitch.toFixed(1) : '--';
+
+                const lookingElem = document.getElementById('looking');
+                lookingElem.textContent = data.looking ? 'ACTIVE' : 'IDLE';
+                lookingElem.style.color = data.looking ? '#ff6b6b' : '#c9a24a';
+
+                const stateElem = document.getElementById('state');
+                stateElem.textContent = data.state;
+
+                const stateColors = {
+                    'IDLE': '#c9a24a',
+                    'CLOSING': '#f0ad4e',
+                    'HIDDEN': '#d9534f',
+                    'OPENING': '#5bc0de',
+                    'FLAPPING': '#d9534f'
+                };
+                stateElem.style.color = stateColors[data.state] || '#c9a24a';
+            } catch (error) {
+                console.error('Error fetching gaze data:', error);
+            }
+        }, 100);
+
+        // Initialize filters
+        updateFilter();
+    </script>
+</body>
+</html>

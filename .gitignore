@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+face_landmarker.task
+*.mov
+*.mp4
+*.png
+.claude/
